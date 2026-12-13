@@ -1,10 +1,12 @@
 import { PORT, NODE_ENV } from "./config/config.js";
 import connectDB from "./config/db.js";
+import { initRedis } from "./config/redis.js";
 import app from "./app.js";
 
 const startServer = async () => {
   try {
     await connectDB();
+    await initRedis();
 
     const server = app.listen(PORT, () => {
       console.log(`Server running in ${NODE_ENV} mode on port ${PORT}`);

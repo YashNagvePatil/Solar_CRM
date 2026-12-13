@@ -4,6 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import { CLIENT_URL, NODE_ENV } from "./config/config.js";
+import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
@@ -27,6 +28,9 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", message: "Solar CRM API is running" });
 });
 
+// API routes
+app.use("/api/auth", authRoutes);
+
 // 404 handler
 app.use((req, res, next) => {
   const error = new Error(`Route not found - ${req.originalUrl}`);
@@ -40,6 +44,7 @@ app.use((err, req, res, next) => {
   res.status(statusCode).json({
     success: false,
     message: err.message || "Internal Server Error",
+    ...(err.errors && { errors: err.errors }),
     ...(NODE_ENV === "development" && { stack: err.stack }),
   });
 });
