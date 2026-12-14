@@ -1,46 +1,51 @@
-import { Router } from "express";
+
+import express from "express";
+import * as authController from "./auth.controller.js";
 import {
   authenticate,
-  authorizeRoles,
-  requireAdminIfExists,
+  requireAdmin,
 } from "../../middlewares/auth.middleware.js";
-import validate from "../../middlewares/validate.middleware.js";
 import {
-  loginValidator,
+  validate,
   registerValidator,
-} from "../../validators/auth.validator.js";
-import {
-  getMe,
-  login,
-  logout,
-  refresh,
-  registerAdmin,
-  registerDealer,
-} from "./auth.controller.js";
+  loginValidator,
+} from "../../middlewares/validate.middleware.js";
 
-const router = Router();
+const router = express.Router();
 
-// Registration routes
+// Login
+router.post(
+  "/login",
+  loginValidator,
+  validate,
+  authController.login
+);
+
+// Refresh access token
+router.post("/refresh", authController.refresh);
+
+// Logout
+router.post("/logout", authController.logout);
+
+// Get logged-in user's details
+router.get("/me", authenticate, authController.me);
+
+// Register the initial Admin
 router.post(
   "/admin/register",
-  requireAdminIfExists,
   registerValidator,
   validate,
-  registerAdmin
+  authController.registerAdmin
 );
+
+// Register Dealer (Admin only)
 router.post(
   "/dealer/register",
   authenticate,
-  authorizeRoles("admin"),
+  requireAdmin,
   registerValidator,
   validate,
-  registerDealer
+  authController.registerDealer
 );
-
-// Session & profile routes
-router.post("/login", loginValidator, validate, login);
-router.post("/refresh", refresh);
-router.post("/logout", logout);
-router.get("/me", authenticate, getMe);
 
 export default router;

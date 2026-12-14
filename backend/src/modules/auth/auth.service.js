@@ -12,29 +12,53 @@ import {
 } from "../../helpers/token.helper.js";
 import User from "./auth.model.js";
 
+const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : "";
+
 const safeCompareHashes = (a, b) => {
-  if (!a || !b) return false;
+  if (typeof a !== "string" || typeof b !== "string") return false;
+
   const bufA = Buffer.from(a, "utf8");
   const bufB = Buffer.from(b, "utf8");
+
   if (bufA.length !== bufB.length) return false;
+
   return crypto.timingSafeEqual(bufA, bufB);
 };
 
+const validateRegistration = ({ name, email, password }) => {
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    throw new ApiError(400, "Name, email, and password are required");
+  }
+};
+
 /**
- * Register an Admin user. Issues session tokens during initial Admin bootstrap.
+ * Register the initial Admin.
+ * The controller must enforce the initial-admin-only bootstrap rule.
  */
 export const registerAdmin = async (
   { name, email, password, phone },
   { issueSession = false } = {}
 ) => {
-  const existingUser = await User.findOne({ email });
+  validateRegistration({ name, email, password });
+
+  const normalizedEmail = normalizeEmail(email);
+
+  const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     throw new ApiError(409, "An account with this email already exists");
   }
 
   const user = await User.create({
-    name,
-    email,
+    name: name.trim(),
+    email: normalizedEmail,
     password,
     phone,
     role: "admin",
@@ -49,25 +73,30 @@ export const registerAdmin = async (
   const accessToken = generateAccessToken(user);
   const refreshToken = generateRefreshToken(user);
 
+  await saveRefreshSession(user._id, refreshToken);
+
   user.lastLoginAt = new Date();
   await user.save();
-  await saveRefreshSession(user._id, refreshToken);
 
   return { user, accessToken, refreshToken };
 };
 
 /**
- * Register a Dealer user (invoked by an authenticated Admin).
+ * Register a Dealer. The controller must require an authenticated Admin.
  */
 export const registerDealer = async ({ name, email, password, phone }) => {
-  const existingUser = await User.findOne({ email });
+  validateRegistration({ name, email, password });
+
+  const normalizedEmail = normalizeEmail(email);
+
+  const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     throw new ApiError(409, "An account with this email already exists");
   }
 
   const user = await User.create({
-    name,
-    email,
+    name: name.trim(),
+    email: normalizedEmail,
     password,
     phone,
     role: "dealer",
@@ -79,16 +108,21 @@ export const registerDealer = async ({ name, email, password, phone }) => {
 };
 
 /**
- * Authenticate an Admin or Dealer and create a new token session.
+ * Authenticate an Admin or Dealer and create a session.
  */
+
 export const loginUser = async ({ email, password, role }) => {
-  const user = await User.findOne({ email }).select("+password +refreshToken");
-  if (!user) {
-    throw new ApiError(401, "Invalid email or password");
+  if (typeof email !== "string" || typeof password !== "string" || !password) {
+    throw new ApiError(400, "Email and password are required");
   }
 
-  const isPasswordValid = await user.comparePassword(password);
-  if (!isPasswordValid) {
+  const normalizedEmail = normalizeEmail(email);
+
+  const user = await User.findOne({ email: normalizedEmail }).select(
+    "+password"
+  );
+
+  if (!user || !(await user.comparePassword(password))) {
     throw new ApiError(401, "Invalid email or password");
   }
 
@@ -103,15 +137,17 @@ export const loginUser = async ({ email, password, role }) => {
   const accessToken = generateAccessToken(user);
   const refreshToken = generateRefreshToken(user);
 
+  await saveRefreshSession(user._id, refreshToken);
+
   user.lastLoginAt = new Date();
   await user.save();
-  await saveRefreshSession(user._id, refreshToken);
 
   return { user, accessToken, refreshToken };
 };
 
+
 /**
- * Validate the current refresh token, rotate it, and invalidate the previous one.
+ * Validate and rotate the refresh token.
  */
 export const refreshUserTokens = async (refreshToken) => {
   if (!refreshToken) {
@@ -119,25 +155,32 @@ export const refreshUserTokens = async (refreshToken) => {
   }
 
   let decoded;
+
   try {
     decoded = verifyRefreshToken(refreshToken);
   } catch (err) {
-    const message =
-      err.name === "TokenExpiredError"
-        ? "Refresh token has expired"
-        : "Invalid refresh token";
-    throw new ApiError(401, message);
+    if (err.name === "TokenExpiredError") {
+      throw new ApiError(401, "Refresh token has expired");
+    }
+
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (!decoded?.id) {
+    throw new ApiError(401, "Invalid refresh token payload");
   }
 
   const storedHash = await getRefreshSession(decoded.id);
   const presentedHash = hashToken(refreshToken);
 
   if (!safeCompareHashes(storedHash, presentedHash)) {
-    await clearRefreshSession(decoded.id);
+    // Do not clear the current session here: a stale refresh request
+    // must not revoke a newer, valid session.
     throw new ApiError(401, "Refresh token is invalid or has been revoked");
   }
 
   const user = await User.findById(decoded.id);
+
   if (!user || !user.isActive) {
     await clearRefreshSession(decoded.id);
     throw new ApiError(401, "User account is unavailable or deactivated");
@@ -155,31 +198,32 @@ export const refreshUserTokens = async (refreshToken) => {
 };
 
 /**
- * Invalidate the user's refresh session using either access token or refresh cookie.
+ * Invalidate the refresh session using the access token or refresh cookie.
  */
-export const logoutUser = async ({ accessToken, refreshToken }) => {
+export const logoutUser = async ({ accessToken, refreshToken } = {}) => {
   let userId = null;
 
   if (accessToken) {
     try {
-      const decoded = verifyAccessToken(accessToken);
-      userId = decoded.id;
+      userId = verifyAccessToken(accessToken)?.id ?? null;
     } catch {
-      // Fall back to refresh token cookie if access token is expired or invalid
+      // Try the refresh token instead.
     }
   }
 
   if (!userId && refreshToken) {
     try {
-      const decoded = verifyRefreshToken(refreshToken);
-      userId = decoded.id;
+      userId = verifyRefreshToken(refreshToken)?.id ?? null;
     } catch {
-      // Both tokens invalid or expired
+      // Neither token could identify a session.
     }
   }
 
   if (!userId) {
-    throw new ApiError(401, "Authentication or valid refresh session is required");
+    throw new ApiError(
+      401,
+      "Authentication or valid refresh session is required"
+    );
   }
 
   await clearRefreshSession(userId);

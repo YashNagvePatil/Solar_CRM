@@ -1,22 +1,53 @@
-import { validationResult } from "express-validator";
+import { validationResult, body } from "express-validator";
 import ApiError from "../helpers/apiError.js";
 
-/**
- * Run express-validator checks and forward formatted 400 errors to the global error handler.
- */
-const validate = (req, _res, next) => {
-  const result = validationResult(req);
+// Check validation errors
+export const validate = (req, res, next) => {
+  const errors = validationResult(req);
 
-  if (result.isEmpty()) {
-    return next();
+  if (!errors.isEmpty()) {
+    return next(
+      new ApiError(400, errors.array()[0].msg)
+    );
   }
 
-  const formattedErrors = result.array().map((err) => ({
-    field: err.path,
-    message: err.msg,
-  }));
-
-  return next(new ApiError(400, formattedErrors[0].message, formattedErrors));
+  next();
 };
 
-export default validate;
+// Registration validation
+export const registerValidator = [
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Name is required"),
+
+  body("email")
+    .trim()
+    .isEmail()
+    .withMessage("Enter a valid email address")
+    .normalizeEmail(),
+
+  body("password")
+    .isString()
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters"),
+
+  body("phone")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("Phone must be a string"),
+];
+
+// Login validation
+export const loginValidator = [
+  body("email")
+    .trim()
+    .isEmail()
+    .withMessage("Enter a valid email address")
+    .normalizeEmail(),
+
+  body("password")
+    .isString()
+    .notEmpty()
+    .withMessage("Password is required"),
+];

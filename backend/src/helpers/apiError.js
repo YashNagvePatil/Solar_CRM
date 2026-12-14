@@ -1,12 +1,14 @@
-/**
- * Custom application error carrying HTTP status code and optional field errors.
- */
+
 class ApiError extends Error {
-  constructor(statusCode, message, errors = null) {
+  constructor(statusCode, message) {
     super(message);
+
     this.statusCode = statusCode;
-    this.errors = errors;
+    this.status = `${statusCode}`.startsWith("4")
+      ? "fail"
+      : "error";
     this.isOperational = true;
+
     Error.captureStackTrace(this, this.constructor);
   }
 }
