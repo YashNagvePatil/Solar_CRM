@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import { CLIENT_URL, NODE_ENV } from "./config/config.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import leadRoutes from "./modules/lead/lead.routes.js";
+import organizationRoutes from "./modules/organization/organization.routes.js";
 
 const app = express();
 
@@ -32,6 +33,8 @@ app.get("/health", (req, res) => {
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/leads", leadRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/organizations", organizationRoutes);
 
 // 404 handler
 app.use((req, res, next) => {

@@ -85,24 +85,6 @@ export const login = async (req, res, next) => {
   }
 };
 
-// Refresh token
-// export const refresh = async (req, res, next) => {
-//   try {
-//     const result = await authService.refreshUserTokens(
-//       req.cookies?.refreshToken
-//     );
-
-//     setRefreshCookie(res, result.refreshToken);
-
-//     res.status(200).json({
-//       success: true,
-//       accessToken: result.accessToken,
-//     });
-//   } catch (error) {
-//     next(error);
-//   }
-// };
-
 
 export const refresh = async (req, res, next) => {
   try {

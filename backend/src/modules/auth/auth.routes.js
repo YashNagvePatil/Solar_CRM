@@ -1,4 +1,3 @@
-
 import express from "express";
 import * as authController from "./auth.controller.js";
 import {
@@ -31,6 +30,13 @@ router.post("/logout", authController.logout);
 router.get("/me", authenticate, authController.me);
 
 // Register the initial Admin
+router.post(
+  "/register",
+  registerValidator,
+  validate,
+  authController.registerAdmin
+);
+
 router.post(
   "/admin/register",
   registerValidator,
