@@ -1,11 +1,15 @@
-import Router from "express";
+import { Router } from "express";
+import { authenticate } from "../../middlewares/auth.middleware.js";
 import * as leadController from "./lead.controller.js";
 
-const router = Router();
+const router = Router({ mergeParams: true });
 
- router.post("/organizations/:orgId/leads",leadController.createLead );
- router.get("/organizations/:orgId/leads",leadController.getLeads );
- router.get("/organizations/:orgId/leads/:leadId",leadController.getLeadById );
- router.patch("/organizations/:orgId/leads/:leadId",leadController.updateLead );
+router.use(authenticate);
 
- export default router;
+router.post("/", leadController.createLead);
+router.get("/", leadController.getLeads);
+router.get("/:leadId", leadController.getLeadById);
+router.patch("/:leadId", leadController.updateLead);
+router.delete("/:leadId", leadController.deleteLead);
+
+export default router;

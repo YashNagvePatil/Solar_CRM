@@ -1,115 +1,110 @@
-import Lead from "./lead.model.js";
-import Organization from "../organization/organization.models.js";
-import ApiError from "../../utils/ApiError.js";
+import * as leadService from "./lead.service.js";
 
-export const createLead = async (req, res, next) => {
-    
-    try{          
-        const { orgId } = req.params;
-    
-        const organizationExists = await Organization.findById(orgId);
+const getOrganizationId = (req) =>
+  req.params?.orgId ?? req.params?.organizationId;
 
-        if (!organizationExists) {
-            return next(new ApiError(404, "Organization not found"));
-        }
+const getActorUserId = (req) => req.user?.id ?? req.user?._id ?? null;
 
-        const {leadData} = req.body;
+const handleControllerError = (error, res, next) => {
+  if (error?.statusCode && error.statusCode < 500) {
+    return next(error);
+  }
 
-        const newLead = new Lead({
-            ...leadData,
-            organization: orgId,
-        });
+  console.error(error);
+  const statusCode =
+    error?.statusCode >= 500 && error.statusCode < 600 ? error.statusCode : 500;
 
-        await newLead.save();
-      
-        res.status(201).json({
-            success: true,
-            message: "Lead created successfully",
-            lead: newLead,
-        });
-    
-      } catch(err){
-           console.log(err)
-      }
-
-
-}
-
-
-export const getLeads  = async (req, res, next) => {
- 
-     try{
-
-        const { orgId } = req.params;
-
-        const organizationExists = await Organization.findById(orgId);
-
-        if (!organizationExists) {
-            return next(new ApiError(404, "Organization not found"));
-        }
-
-        const leads = await Lead.find({ organization: orgId});
-
-        res.status(200).json({
-            success: true,
-            leads,
-        });
-
-     } catch(err){
-        console.log(err)
-     } 
-
-}
-
-export const getLeadById = async (req, res, next) => {
-    try {
-        const { orgId, leadId } = req.params;
-
-        const organizationExists = await Organization.findById(orgId);
-
-        if (!organizationExists) {
-            return next(new ApiError(404, "Organization not found"));
-        }
-
-        const lead = await Lead.findById(leadId);
-
-        if (!lead) {
-            return next(new ApiError(404, "Lead not found"));
-        }
-
-        res.status(200).json({
-            success: true,
-            lead,
-        });
-    } catch (err) {
-        console.log(err);
-    }
+  return res.status(statusCode).json({
+    success: false,
+    message: error?.message || "Internal Server Error",
+  });
 };
 
+export const createLead = async (req, res, next) => {
+  try {
+    const lead = await leadService.createLead(
+      getOrganizationId(req),
+      req.body ?? {},
+      getActorUserId(req)
+    );
 
- export const updateLead = async (req, res, next) => {
-  
-    try{
-        
-        const {lead, orgId} = req.params      
+    res.status(201).json({
+      success: true,
+      message: "Lead created successfully",
+      lead,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
 
-        const {updateLeadData} = req.body;
+export const getLeads = async (req, res, next) => {
+  try {
+    const result = await leadService.getLeads(
+      getOrganizationId(req),
+      req.query ?? {},
+      getActorUserId(req)
+    );
 
-        const organizationExists = await Organization.findById(orgId);
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
 
-        if (!organizationExists) {
-            return next(new ApiError(404, "Organization not found"));
-        }
+export const getLeadById = async (req, res, next) => {
+  try {
+    const lead = await leadService.getLeadById(
+      getOrganizationId(req),
+      req.params?.leadId,
+      getActorUserId(req)
+    );
 
-        const updatedLead = await Lead.findByIdAndUpdate(lead, updateLeadData,{ new: true });
+    res.status(200).json({
+      success: true,
+      lead,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
 
-        res.status(200).json({
-            success: true,
-            lead: updatedLead,
-        });
+export const updateLead = async (req, res, next) => {
+  try {
+    const lead = await leadService.updateLead(
+      getOrganizationId(req),
+      req.params?.leadId,
+      req.body ?? {},
+      getActorUserId(req)
+    );
 
-    } catch(err){
-        console.log(err)
-    }
+    res.status(200).json({
+      success: true,
+      message: "Lead updated successfully",
+      lead,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
 
- }
+export const deleteLead = async (req, res, next) => {
+  try {
+    const lead = await leadService.deleteLead(
+      getOrganizationId(req),
+      req.params?.leadId,
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Lead deleted successfully",
+      lead,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
