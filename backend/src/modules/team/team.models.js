@@ -8,6 +8,15 @@ const teamSchema = new mongoose.Schema(
       ref: "Organization",
       required: true,
     },
+    
+   teamId:{
+        type: mongoose.Schema.Types.ObjectId,    
+   },
+
+    employeeId: {
+      type: mongoose.Schema.Types.ObjectId,      
+      required: true,
+    },
 
     name: {
       type: String,

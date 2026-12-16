@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "dealer","employee"],
+      enum: ["admin", "dealer"],
       default: "dealer",
     },
     isActive: {
