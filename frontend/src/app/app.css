@@ -1,1 +1,54 @@
 @import "tailwindcss";
+
+:root {
+  --solar-red: #e35252;
+  --solar-coral: #ec5f4a;
+  --solar-tangerine: #fb7b52;
+  --solar-amber: #fc9e42;
+  --solar-cream: #fbf4ee;
+  --solar-gradient: linear-gradient(
+    90deg,
+    #e35252 0%,
+    #ec5f4a 35%,
+    #fb7b52 70%,
+    #fc9e42 100%
+  );
+  --solar-gradient-hover: linear-gradient(
+    90deg,
+    #d64242 0%,
+    #df503b 35%,
+    #f16d44 70%,
+    #f28f31 100%
+  );
+}
+
+body {
+  background-color: var(--solar-cream);
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+}
+
+.solar-gradient-bg {
+  background-image: var(--solar-gradient);
+}
+
+.solar-gradient-bg:hover:not(:disabled) {
+  background-image: var(--solar-gradient-hover);
+}
+
+.solar-gradient-panel {
+  background-image: linear-gradient(
+    180deg,
+    #e35252 0%,
+    #ec5f4a 32%,
+    #fb7b52 68%,
+    #fc9e42 100%
+  );
+}
+
+.solar-gradient-text {
+  background-image: var(--solar-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

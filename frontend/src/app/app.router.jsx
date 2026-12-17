@@ -1,25 +1,60 @@
-import { createBrowserRouter } from "react-router";
-import MainLayout from "../layout/MainLayout";
-import HomePage from "../features/home/pages/HomePage";
+import { createBrowserRouter, Navigate } from "react-router";
+import {
+  AdminLoginPage,
+  AdminRegisterPage,
+  DealerLoginPage,
+  DealerRegisterPage,
+} from "../features/auth/pages";
+import { AUTH_ROUTES } from "../features/auth/ui/auth.constants";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <MainLayout />,
-    children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-    ],
+    element: <Navigate to={AUTH_ROUTES.ADMIN_LOGIN} replace />,
+  },
+  {
+    path: AUTH_ROUTES.ADMIN_LOGIN,
+    element: <AdminLoginPage />,
+  },
+  {
+    path: AUTH_ROUTES.ADMIN_REGISTER,
+    element: <AdminRegisterPage />,
+  },
+  {
+    path: AUTH_ROUTES.DEALER_LOGIN,
+    element: <DealerLoginPage />,
+  },
+  {
+    path: AUTH_ROUTES.DEALER_REGISTER,
+    element: <DealerRegisterPage />,
+  },
+  {
+    path: "/login",
+    element: <Navigate to={AUTH_ROUTES.ADMIN_LOGIN} replace />,
+  },
+  {
+    path: "/register",
+    element: <Navigate to={AUTH_ROUTES.ADMIN_REGISTER} replace />,
+  },
+  {
+    path: "/admin/login",
+    element: <Navigate to={AUTH_ROUTES.ADMIN_LOGIN} replace />,
+  },
+  {
+    path: "/admin/register",
+    element: <Navigate to={AUTH_ROUTES.ADMIN_REGISTER} replace />,
+  },
+  {
+    path: "/dealer/login",
+    element: <Navigate to={AUTH_ROUTES.DEALER_LOGIN} replace />,
+  },
+  {
+    path: "/dealer/register",
+    element: <Navigate to={AUTH_ROUTES.DEALER_REGISTER} replace />,
   },
   {
     path: "*",
-    element: (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-700">
-        <p className="text-lg font-medium">404 - Page Not Found</p>
-      </div>
-    ),
+    element: <Navigate to={AUTH_ROUTES.ADMIN_LOGIN} replace />,
   },
 ]);
 
