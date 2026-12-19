@@ -35,33 +35,46 @@ export const createOrganization = async (req, res, next) => {
 };
 
 /**
- * Get organization details for the authenticated user or by organization ID.
+ * Get organizations belonging to the authenticated user.
  */
-export const getOrganizationDetails = async (req, res, next) => {
+export const getMyOrganizations = async (req, res, next) => {
   try {
-    const organizationId = getOrganizationId(req) ?? req.query?.orgId;
-    const actorUserId = getActorUserId(req);
-
-    if (organizationId) {
-      const organization = await organizationService.getOrganizationDetails(
-        organizationId,
-        actorUserId
-      );
-
-      return res.status(200).json({
-        success: true,
-        organization,
-      });
+    if (req.query?.orgId) {
+      return getOrganizationDetails(req, res, next);
     }
 
     const organizations = await organizationService.getMyOrganizations(
-      actorUserId
+      getActorUserId(req)
     );
 
     res.status(200).json({
       success: true,
       organization: organizations[0],
       organizations,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get organization details by organization ID.
+ */
+export const getOrganizationDetails = async (req, res, next) => {
+  try {
+    const organizationId = getOrganizationId(req) ?? req.query?.orgId;
+    if (!organizationId) {
+      return getMyOrganizations(req, res, next);
+    }
+
+    const organization = await organizationService.getOrganizationDetails(
+      organizationId,
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      organization,
     });
   } catch (error) {
     next(error);

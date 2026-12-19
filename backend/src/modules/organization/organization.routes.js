@@ -7,38 +7,34 @@ import * as organizationController from "./organization.controller.js";
 
 const router = express.Router();
 
+router.use(authenticate);
+
 // Organization setup & details
-router.post(
-  "/setup",
-  authenticate,
-  requireAdmin,
-  organizationController.createOrganization
-);
-router.get("/", authenticate, organizationController.getOrganizationDetails);
-router.get("/:orgId", authenticate, organizationController.getOrganizationDetails);
-router.put("/:orgId", authenticate, organizationController.updateOrganization);
+router.post("/setup", requireAdmin, organizationController.createOrganization);
+router.get("/", organizationController.getMyOrganizations);
+
+router
+  .route("/:orgId")
+  .get(organizationController.getOrganizationDetails)
+  .put(organizationController.updateOrganization);
 
 // Teams
-router.get("/:orgId/teams", authenticate, organizationController.getOrganizationTeams);
-router.post("/:orgId/teams", authenticate, organizationController.createTeam);
-router.put("/:orgId/teams/:teamId", authenticate, organizationController.updateTeam);
+router
+  .route("/:orgId/teams")
+  .get(organizationController.getOrganizationTeams)
+  .post(organizationController.createTeam);
+
+router.put("/:orgId/teams/:teamId", organizationController.updateTeam);
 
 // Members
-router.get(
-  "/:orgId/members",
-  authenticate,
-  organizationController.getOrganizationMembers
-);
-router.post("/:orgId/members", authenticate, organizationController.addMember);
-router.put(
-  "/:orgId/members/:id",
-  authenticate,
-  organizationController.updateMember
-);
-router.delete(
-  "/:orgId/members/:id",
-  authenticate,
-  organizationController.removeMember
-);
+router
+  .route("/:orgId/members")
+  .get(organizationController.getOrganizationMembers)
+  .post(organizationController.addMember);
+
+router
+  .route("/:orgId/members/:id")
+  .put(organizationController.updateMember)
+  .delete(organizationController.removeMember);
 
 export default router;

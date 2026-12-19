@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import ApiError from "../../helpers/apiError.js";
 import User from "../auth/auth.model.js";
-import OrganizationMembership from "../membership/organization.models.js";
+import OrganizationMembership from "../membership/membership.models.js";
 import Team from "../team/team.models.js";
 import Organization from "./organization.models.js";
 
@@ -11,20 +11,20 @@ const VALID_MEMBER_STATUSES = ["INVITED", "ACTIVE", "INACTIVE"];
 
 export const DEFAULT_ORGANIZATION_TEAMS = [
   {
-    name: "Sales",
-    code: "SALES",
-    description: "Handles lead generation, proposals, and customer conversion",
+    name: "Sbi",
+    code: "SBI",
+    description: "Handles Loan documentation ",
   },
   {
-    name: "Operations",
-    code: "OPERATIONS",
-    description: "Handles site surveys, engineering, and solar installations",
+    name: "Installments",
+    code: "INSTALLMENTS",
+    description: "create a installments for loan",
   },
   {
-    name: "Support",
-    code: "SUPPORT",
+    name: "Mecb",
+    code: "MECB",
     description:
-      "Handles post-installation service, maintenance, and customer support",
+      "Checking all documentation",
   },
 ];
 
