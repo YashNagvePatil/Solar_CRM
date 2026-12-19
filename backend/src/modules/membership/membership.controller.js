@@ -89,3 +89,117 @@ export const acceptInvitation = async (req, res, next) => {
     return handleControllerError(error, res, next);
   }
 };
+
+
+export const listOrganizationMembers = async (req, res, next) => {
+  try {
+    const result = await membershipService.listOrganizationMembers(
+      getOrganizationId(req),
+      req.query ?? {},
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
+export const getMembershipById = async (req, res, next) => {
+  try {
+    const membership = await membershipService.getMembershipById(
+      getOrganizationId(req),
+      req.params?.membershipId,
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      membership,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
+export const updateMembershipProfile = async (req, res, next) => {
+  try {
+    const membership = await membershipService.updateMembershipProfile(
+      getOrganizationId(req),
+      req.params?.membershipId,
+      req.body ?? {},
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Membership profile updated successfully",
+      membership,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
+export const changeMembershipRole = async (req, res, next) => {
+  try {
+    const membership = await membershipService.changeMembershipRole(
+      getOrganizationId(req),
+      req.params?.membershipId,
+      req.body ?? {},
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Membership role updated successfully",
+      membership,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
+export const assignMembershipTeam = async (req, res, next) => {
+  try {
+    const membership = await membershipService.assignMembershipTeam(
+      getOrganizationId(req),
+      req.params?.membershipId,
+      req.body ?? {},
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Membership team updated successfully",
+      membership,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
+export const updateMembershipStatus = async (req, res, next) => {
+  try {
+    const membership = await membershipService.updateMembershipStatus(
+      getOrganizationId(req),
+      req.params?.membershipId,
+      req.body ?? {},
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `Membership ${membership.status === "ACTIVE" ? "activated" : "deactivated"} successfully`,
+      membership,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
+
+

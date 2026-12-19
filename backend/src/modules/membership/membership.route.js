@@ -21,6 +21,40 @@ router.post(
   membershipController.revokeInvitation
 );
 
+// Organization-scoped membership routes (Active member access)
+router.get(
+  "/organizations/:orgId/memberships",
+  authenticate,
+  membershipController.listOrganizationMembers
+);
+router.get(
+  "/organizations/:orgId/memberships/:membershipId",
+  authenticate,
+  membershipController.getMembershipById
+);
+
+// Organization-scoped membership update routes (Admin / strict owner auth)
+router.patch(
+  "/organizations/:orgId/memberships/:membershipId",
+  authenticate,
+  membershipController.updateMembershipProfile
+);
+router.patch(
+  "/organizations/:orgId/memberships/:membershipId/role",
+  authenticate,
+  membershipController.changeMembershipRole
+);
+router.patch(
+  "/organizations/:orgId/memberships/:membershipId/team",
+  authenticate,
+  membershipController.assignMembershipTeam
+);
+router.patch(
+  "/organizations/:orgId/memberships/:membershipId/status",
+  authenticate,
+  membershipController.updateMembershipStatus
+);
+
 // Public / user invitation acceptance route
 router.post("/invitations/accept", membershipController.acceptInvitation);
 
