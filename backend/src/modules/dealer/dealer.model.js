@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const dealerProfileSchema = new mongoose.Schema(
@@ -82,6 +81,18 @@ const dealerProfileSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(_doc, ret) {
+        delete ret.panNumber;
+        return ret;
+      },
+    },
+    toObject: {
+      transform(_doc, ret) {
+        delete ret.panNumber;
+        return ret;
+      },
+    },
   }
 );
 
