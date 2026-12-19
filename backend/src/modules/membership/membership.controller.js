@@ -201,5 +201,23 @@ export const updateMembershipStatus = async (req, res, next) => {
   }
 };
 
+export const removeMembership = async (req, res, next) => {
+  try {
+    const membership = await membershipService.removeMembership(
+      getOrganizationId(req),
+      req.params?.memberId ?? req.params?.membershipId,
+      getActorUserId(req)
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Membership removed successfully",
+      membership,
+    });
+  } catch (error) {
+    return handleControllerError(error, res, next);
+  }
+};
+
 
 

@@ -54,6 +54,11 @@ router.patch(
   authenticate,
   membershipController.updateMembershipStatus
 );
+router.delete(
+  "/organizations/:orgId/memberships/:memberId",
+  authenticate,
+  membershipController.removeMembership
+);
 
 // Public / user invitation acceptance route
 router.post("/invitations/accept", membershipController.acceptInvitation);

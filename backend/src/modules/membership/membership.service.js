@@ -732,3 +732,70 @@ export const updateMembershipStatus = async (
   await membership.save();
   return populateMembership(membership);
 };
+
+export const removeMembership = async (
+  organizationId,
+  memberId,
+  actorUserId
+) => {
+  const { organization } = await ensureOrgAdminAccess(
+    organizationId,
+    actorUserId
+  );
+  const membership = await findOrgMembershipOrThrow(organization._id, memberId);
+
+  const isOwner = String(organization.ownerUserId) === String(actorUserId);
+  const isTargetOwner =
+    String(organization.ownerUserId) === String(membership.userId);
+  const isSelf = String(membership.userId) === String(actorUserId);
+
+  if (isSelf) {
+    throw new ApiError(403, "You cannot remove your own membership");
+  }
+
+  if (isTargetOwner) {
+    throw new ApiError(403, "Cannot remove the organization owner");
+  }
+
+  if (membership.role === "ADMIN" && !isOwner) {
+    throw new ApiError(
+      403,
+      "Only the organization owner can remove another admin"
+    );
+  }
+
+  if (membership.role === "ADMIN" && membership.status === "ACTIVE") {
+    const activeAdminCount = await OrganizationMembership.countDocuments({
+      organizationId: organization._id,
+      role: "ADMIN",
+      status: "ACTIVE",
+    });
+    if (activeAdminCount <= 1) {
+      throw new ApiError(
+        400,
+        "Cannot remove the last active admin of this organization"
+      );
+    }
+  }
+
+  await populateMembership(membership);
+
+  const userEmail = membership.userId?.email;
+  if (userEmail) {
+    await Invitation.updateMany(
+      {
+        organizationId: organization._id,
+        email: userEmail.toLowerCase(),
+        status: "PENDING",
+      },
+      { $set: { status: "REVOKED" } }
+    );
+  }
+
+  await OrganizationMembership.findOneAndDelete({
+    _id: membership._id,
+    organizationId: organization._id,
+  });
+
+  return membership;
+};
