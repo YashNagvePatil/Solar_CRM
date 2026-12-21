@@ -1,7 +1,6 @@
 export { default as AdminLoginPage } from "./AdminLoginPage";
 export { default as AdminRegisterPage } from "./AdminRegisterPage";
 export { default as DealerLoginPage } from "./DealerLoginPage";
-export { default as DealerRegisterPage } from "./DealerRegisterPage";
 export { default as AuthCardLayout } from "./AuthCardLayout";
 export { default as AuthInput } from "./AuthInput";
 export { default as AuthAlert } from "./AuthAlert";

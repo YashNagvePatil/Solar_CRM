@@ -56,23 +56,6 @@ export const useAuth = () => {
     [dispatch]
   );
 
-  const registerDealer = useCallback(
-    async (payload) => {
-      dispatch(setAuthLoading(true));
-      dispatch(clearAuthError());
-      try {
-        const data = await authService.registerDealer(payload);
-        dispatch(setAuthLoading(false));
-        return { ok: true, data };
-      } catch (error) {
-        const message = extractApiError(error, "Dealer registration failed");
-        dispatch(setAuthError(message));
-        return { ok: false, error: message };
-      }
-    },
-    [dispatch]
-  );
-
   const logout = useCallback(async () => {
     dispatch(setAuthLoading(true));
     try {
@@ -88,7 +71,6 @@ export const useAuth = () => {
     ...auth,
     login,
     registerAdmin,
-    registerDealer,
     logout,
     clearError,
   };

@@ -29,14 +29,6 @@ export const registerAdmin = async (payload) => {
   return response.data;
 };
 
-export const registerDealer = async (payload) => {
-  const response = await apiClient.post(
-    AUTH_ENDPOINTS.DEALER_REGISTER,
-    normalizeAuthPayload(payload)
-  );
-  return response.data;
-};
-
 export const loginUser = async ({ email, password, role }) => {
   const response = await apiClient.post(AUTH_ENDPOINTS.LOGIN, {
     email: email.trim().toLowerCase(),
@@ -91,7 +83,6 @@ export const getStoredSession = () => ({
 
 const authService = {
   registerAdmin,
-  registerDealer,
   loginUser,
   loginAdmin,
   loginDealer,

@@ -8,28 +8,18 @@ const AdminLoginPage = () => {
     <AuthCardLayout
       role="admin"
       mode="login"
-      title="Admin Login"
-      subtitle="Sign in to manage solar leads, teams, and dealers"
+      title="Welcome back"
+      subtitle="Sign in to manage solar leads, teams, and dealers."
+      backgroundImage="/images/Solar-Powered Sunset Retreat.png"
       footer={
         <>
-          <p>
-            Are you a dealer?{" "}
-            <Link
-              to={AUTH_ROUTES.DEALER_LOGIN}
-              className="font-semibold text-[#E35252] transition hover:text-[#EC5F4A] hover:underline"
-            >
-              Dealer Login
-            </Link>
-          </p>
-          <p>
-            Need an admin account?{" "}
-            <Link
-              to={AUTH_ROUTES.ADMIN_REGISTER}
-              className="font-semibold text-slate-900 transition hover:text-[#EC5F4A] hover:underline"
-            >
-              Register Admin
-            </Link>
-          </p>
+          <span>Need a workspace?</span>
+          <Link
+            to={AUTH_ROUTES.ADMIN_REGISTER}
+            className="font-label font-medium text-primary underline underline-offset-4 transition-colors duration-150 ease-out hover:text-primary-container"
+          >
+            Create account
+          </Link>
         </>
       }
     >

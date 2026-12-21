@@ -2,7 +2,6 @@ export const AUTH_ROUTES = {
   ADMIN_LOGIN: "/auth/admin/login",
   ADMIN_REGISTER: "/auth/admin/register",
   DEALER_LOGIN: "/auth/dealer/login",
-  DEALER_REGISTER: "/auth/dealer/register",
 };
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
