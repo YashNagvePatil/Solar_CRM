@@ -54,6 +54,7 @@ export const sendMail = async ({ to, subject, html, text }) => {
 
 export const sendTeamInviteEmail = async ({
   to,
+  role = "EMPLOYEE",
   organizationName,
   teamName,
   inviterName,
@@ -61,12 +62,27 @@ export const sendTeamInviteEmail = async ({
   expiresAt,
 }) => {
   const expiryText = new Date(expiresAt).toUTCString();
-  const subject = `You're invited to join ${organizationName} (${teamName}) on Solar CRM`;
+  const isDealer = role === "DEALER";
+  const subject = isDealer
+    ? `You're invited to join ${organizationName} as a Dealer on Solar CRM`
+    : `You're invited to join ${organizationName} (${teamName}) on Solar CRM`;
+
+  const inviteDescriptionText = isDealer
+    ? `${inviterName} has invited you to join ${organizationName} as a Dealer on Solar CRM.`
+    : `${inviterName} has invited you to join the ${teamName} team at ${organizationName} on Solar CRM.`;
+
+  const inviteDescriptionHtml = isDealer
+    ? `<strong>${inviterName}</strong> has invited you to join <strong>${organizationName}</strong> as a <strong>Dealer</strong>.`
+    : `<strong>${inviterName}</strong> has invited you to join the <strong>${teamName}</strong> team at <strong>${organizationName}</strong>.`;
+
+  const heading = isDealer
+    ? "Solar CRM Dealer Invitation"
+    : "Solar CRM Team Invitation";
 
   const text = [
     `Hello,`,
     ``,
-    `${inviterName} has invited you to join the ${teamName} team at ${organizationName} on Solar CRM.`,
+    inviteDescriptionText,
     ``,
     `Accept your invitation using the link below (valid until ${expiryText}):`,
     inviteUrl,
@@ -76,12 +92,9 @@ export const sendTeamInviteEmail = async ({
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #1e293b;">
-      <h2 style="color: #d97706;">Solar CRM Team Invitation</h2>
+      <h2 style="color: #d97706;">${heading}</h2>
       <p>Hello,</p>
-      <p>
-        <strong>${inviterName}</strong> has invited you to join the
-        <strong>${teamName}</strong> team at <strong>${organizationName}</strong>.
-      </p>
+      <p>${inviteDescriptionHtml}</p>
       <p style="margin: 24px 0;">
         <a
           href="${inviteUrl}"
