@@ -38,6 +38,20 @@ export const REDIS_HOST = process.env.REDIS_HOST || "";
 export const REDIS_PORT = Number(process.env.REDIS_PORT) || 6379;
 export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || "";
 
+export const R2_ENDPOINT = process.env.R2_ENDPOINT || "";
+export const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME || "";
+export const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || "";
+export const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY || "";
+export const R2_SIGNED_URL_EXPIRES_IN =
+  Number(process.env.R2_SIGNED_URL_EXPIRES_IN) || 300;
+
+export const MAIL_SERVICE = process.env.MAIL_SERVICE || "gmail";
+export const MAIL_HOST = process.env.MAIL_HOST || "";
+export const MAIL_PORT = Number(process.env.MAIL_PORT) || 587;
+export const MAIL_USER = process.env.MAIL_USER || "";
+export const MAIL_PASS = process.env.MAIL_PASS || "";
+export const MAIL_FROM = process.env.MAIL_FROM || "";
+
 export default {
   PORT,
   NODE_ENV,
@@ -54,5 +68,16 @@ export default {
   REDIS_HOST,
   REDIS_PORT,
   REDIS_PASSWORD,
+  R2_ENDPOINT,
+  R2_BUCKET_NAME,
+  R2_ACCESS_KEY_ID,
+  R2_SECRET_ACCESS_KEY,
+  R2_SIGNED_URL_EXPIRES_IN,
+  MAIL_SERVICE,
+  MAIL_HOST,
+  MAIL_PORT,
+  MAIL_USER,
+  MAIL_PASS,
+  MAIL_FROM,
 };
 
